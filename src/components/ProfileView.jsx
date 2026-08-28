@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MapPin, Hash, LogOut, Award, Building2, Leaf, Edit2, Check, X } from 'lucide-react';
-import firebase, { db, auth, HOSTEL } from '../lib/firebase';
+import { supabase, HOSTEL } from '../lib/supabase';
 
 export function ProfileView({ profile, totalTickets, onSignOut }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -15,35 +15,29 @@ export function ProfileView({ profile, totalTickets, onSignOut }) {
   const initials = name.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 
   const handleSave = async () => {
-    if (!auth.currentUser) return;
     setSaving(true);
     try {
-      const uid = auth.currentUser.uid;
-      const snap = await db.collection('students').doc(uid).get();
-      if (snap.exists) {
-        await db.collection('students').doc(uid).update({
+      // Find the student row by email and update it
+      const { error } = await supabase
+        .from('students')
+        .update({
           name: editName.trim(),
-          regNo: editRegNo.trim() || '—'
-        });
-      } else {
-        await db.collection('students').doc(uid).set({
-          name: editName.trim(),
-          regNo: editRegNo.trim() || '—',
-          email: auth.currentUser.email,
-          role: 'student',
-          createdAt: firebase.firestore.Timestamp.now()
-        });
-      }
-      
-      // Also update Firebase Auth profile
-      await auth.currentUser.updateProfile({
-        displayName: editName.trim()
-      });
-      
+          reg_no: editRegNo.trim() || '—',
+        })
+        .eq('email', profile.email);
+
+      if (error) throw error;
+
       setIsEditing(false);
-      // Let the onSnapshot in App.jsx (or auth listener) handle the UI update, 
-      // but since auth listener only fires on login, we might need to reload or let the user know.
-      window.location.reload(); 
+      // Update the stored auth session so it reflects immediately
+      const stored = localStorage.getItem('student_auth');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        parsed.name = editName.trim();
+        parsed.reg_no = editRegNo.trim() || '—';
+        localStorage.setItem('student_auth', JSON.stringify(parsed));
+      }
+      window.location.reload();
     } catch (e) {
       alert('Failed to update profile: ' + e.message);
     } finally {

@@ -30,18 +30,18 @@ export function Header({ profile, hostelName, isDark, setIsDark }) {
           <div className="flex items-center gap-3 mt-1.5 flex-wrap">
             {/* Show RegNo if available, else show email */}
             {regNo ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/40">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/20 px-2.5 py-0.5 rounded-full border border-indigo-200/40 dark:border-indigo-500/30">
                 <Hash className="w-3 h-3" />
                 {regNo}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200/40">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-500/20 px-2.5 py-0.5 rounded-full border border-brand-200/40 dark:border-brand-500/30">
                 <Mail className="w-3 h-3" />
                 {email}
               </span>
             )}
             
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
               <MapPin className="w-3 h-3 text-slate-400" />
               {room}
             </span>

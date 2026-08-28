@@ -1,23 +1,10 @@
-import firebase from 'firebase/compat/app';
-import 'firebase/compat/auth';
-import 'firebase/compat/firestore';
+import { createClient } from '@supabase/supabase-js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDnySXsbrffGXFlH7eMjFHTfxH-YmttvRk",
-  authDomain: "hostelmate-cloud-sla-optimizer.firebaseapp.com",
-  projectId: "hostelmate-cloud-sla-optimizer",
-  storageBucket: "hostelmate-cloud-sla-optimizer.firebasestorage.app",
-  messagingSenderId: "595607083443",
-  appId: "1:595607083443:web:9d1695c1f2c9bd861813c6",
-  measurementId: "G-LYQEN56G72"
-};
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
+export const supabase = createClient(supabaseUrl, supabaseKey);
 
-export const auth = firebase.auth();
-export const db = firebase.firestore();
 export const HOSTEL = { name: 'Krishna Hostel', floors: 8, roomsPerFloor: 30 };
 
 export const CATS = {
@@ -36,5 +23,3 @@ export const STEP_META = {
   'in progress': { label: 'In progress', bg: '#FEF3C7', fg: '#B45309' },
   'resolved':    { label: 'Resolved',    bg: '#D1FAE5', fg: '#059669' }
 };
-
-export default firebase;

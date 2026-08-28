@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Clock, Wrench, Image } from 'lucide-react';
-import { STEPS, STEP_META } from '../lib/firebase';
+import { STEPS, STEP_META } from '../lib/supabase';
 
 export function TicketDetailView({ ticket, onBack, onOpenLightbox }) {
   if (!ticket) return null;

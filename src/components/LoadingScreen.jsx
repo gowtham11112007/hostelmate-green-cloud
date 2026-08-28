@@ -20,8 +20,8 @@ export function LoadingScreen() {
         transition={{ delay: 0.2, duration: 0.4 }}
         className="text-center"
       >
-        <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">HostelMate</h1>
-        <p className="text-sm font-medium text-slate-500 mt-1">Loading your portal…</p>
+        <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">HostelMate</h1>
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Loading your portal…</p>
       </motion.div>
 
       <motion.div

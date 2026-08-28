@@ -11,8 +11,8 @@ export function AnnouncementsView({ announcements, profile }) {
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2">
-        <div className="w-10 h-10 rounded-2xl bg-indigo-100 flex items-center justify-center shrink-0">
-          <Megaphone className="w-5 h-5 text-indigo-600" />
+        <div className="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center shrink-0">
+          <Megaphone className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
         </div>
         <div>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Announcements</h2>
@@ -48,7 +48,7 @@ export function AnnouncementsView({ announcements, profile }) {
                     )}
                     <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
                       <CalendarDays className="w-3 h-3" />
-                      {a.createdAt ? formatDistanceToNow(a.createdAt.toDate(), { addSuffix: true }) : 'Just now'}
+                    {a.createdAt ? formatDistanceToNow(a.createdAt instanceof Date ? a.createdAt : new Date(a.createdAt), { addSuffix: true }) : 'Just now'}
                     </span>
                     <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 ml-2">
                       <MapPin className="w-3 h-3" />

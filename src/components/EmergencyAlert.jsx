@@ -1,162 +1,52 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Siren, X, ChevronUp, ChevronDown, Send, ShieldAlert } from 'lucide-react';
-import firebase, { db, auth, HOSTEL } from '../lib/firebase';
+import { motion } from 'framer-motion';
+import { AlertTriangle, X, CheckCircle2 } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 export function EmergencyAlert({ profile, onClose }) {
-  const [floor, setFloor] = useState(profile?.floor || 1);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
 
-  const handleSend = async () => {
-    if (!auth.currentUser) return;
-    setSending(true);
+  const handleTrigger = async () => {
+    setLoading(true);
     try {
-      await db.collection('emergencies').add({
-        studentId: auth.currentUser.uid,
-        studentName: profile?.name || 'Student',
-        studentEmail: auth.currentUser.email,
-        room: profile?.room || '—',
-        floor: Number(floor),
-        hostel: HOSTEL.name,
+      await supabase.from('emergencies').insert({
+        student_name: profile.name,
+        floor: String(profile.floor),
         status: 'active',
-        createdAt: firebase.firestore.Timestamp.now(),
       });
-      setSent(true);
-      setTimeout(() => onClose(), 2500);
+      setDone(true);
+      setTimeout(() => onClose(), 2000);
     } catch (e) {
-      alert('Failed: ' + e.message);
-    } finally {
-      setSending(false);
+      alert("Failed to send: " + e.message);
+      setLoading(false);
     }
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-5"
-    >
-      {/* Pulsing red overlay */}
-      <motion.div
-        className="absolute inset-0 bg-rose-950/60 backdrop-blur-md"
-        animate={{ opacity: [0.6, 0.8, 0.6] }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-        onClick={onClose}
-      />
-
-      <motion.div
-        initial={{ scale: 0.7, y: 40 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.7, y: 40 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="relative z-10 w-full max-w-sm"
-      >
-        {sent ? (
-          /* ── Success State ── */
-          <motion.div
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            className="rounded-3xl bg-white p-8 text-center shadow-2xl space-y-4"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 250, damping: 12 }}
-              className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto"
-            >
-              <ShieldAlert className="w-8 h-8 text-emerald-600" />
-            </motion.div>
-            <h3 className="text-xl font-extrabold text-slate-900">Alert Sent!</h3>
-            <p className="text-sm text-slate-500 font-medium">
-              Staff has been notified about the emergency on <strong>Floor {floor}</strong>. Help is on the way.
-            </p>
-          </motion.div>
-        ) : (
-          /* ── Alert Form ── */
-          <div className="rounded-3xl overflow-hidden shadow-2xl">
-            {/* Red Header */}
-            <div className="bg-gradient-to-br from-rose-500 to-rose-600 p-6 text-center relative overflow-hidden">
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-rose-400/0 via-rose-300/30 to-rose-400/0"
-                animate={{ x: ['-100%', '100%'] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-              />
-              <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center">
-                <X className="w-4 h-4" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center px-4 pb-8 sm:items-center sm:pb-0">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, y: 100, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 100, scale: 0.9 }} className="relative w-full max-w-sm clay-card bg-rose-500 overflow-hidden shadow-2xl shadow-rose-500/50">
+        <div className="p-6 text-center text-white">
+          <button onClick={onClose} className="absolute top-4 right-4 p-2 bg-rose-600/50 hover:bg-rose-600 rounded-full transition-colors"><X className="w-4 h-4" /></button>
+          {!done ? (
+            <>
+              <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse"><AlertTriangle className="w-8 h-8 text-rose-500" /></div>
+              <h3 className="text-xl font-extrabold mb-2">Emergency Alert</h3>
+              <p className="text-rose-100 text-sm mb-6 font-medium">This will immediately notify staff and wardens that you need urgent assistance in Room {profile.room}.</p>
+              <button onClick={handleTrigger} disabled={loading} className="w-full py-4 rounded-2xl bg-white text-rose-600 font-extrabold text-sm shadow-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+                {loading ? <div className="w-5 h-5 rounded-full border-2 border-rose-200 border-t-rose-600" style={{ animation: 'spin-slow 0.8s linear infinite' }} /> : 'Trigger Alert Now'}
               </button>
-
-              <motion.div
-                animate={{ scale: [1, 1.15, 1] }}
-                transition={{ duration: 1.2, repeat: Infinity }}
-                className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-3 backdrop-blur-sm"
-              >
-                <Siren className="w-7 h-7 text-white" />
-              </motion.div>
-              <h3 className="text-xl font-extrabold text-white relative z-10">Emergency Alert</h3>
-              <p className="text-xs text-rose-100 font-medium mt-1 relative z-10">Health issue or urgent emergency</p>
-            </div>
-
-            {/* Body */}
-            <div className="bg-white p-6 space-y-5">
-              <div className="text-center">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">Select Your Floor</label>
-
-                <div className="flex items-center justify-center gap-4">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => setFloor(Math.max(1, floor - 1))}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors"
-                  >
-                    <ChevronDown className="w-5 h-5" />
-                  </motion.button>
-
-                  <motion.div
-                    key={floor}
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="w-20 h-20 rounded-3xl bg-gradient-to-br from-rose-50 to-rose-100 border-2 border-rose-200 flex flex-col items-center justify-center"
-                  >
-                    <span className="text-3xl font-extrabold text-rose-600">{floor}</span>
-                    <span className="text-[9px] font-bold text-rose-400 uppercase">Floor</span>
-                  </motion.div>
-
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => setFloor(Math.min(HOSTEL.floors, floor + 1))}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors"
-                  >
-                    <ChevronUp className="w-5 h-5" />
-                  </motion.button>
-                </div>
-              </div>
-
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                onClick={handleSend}
-                disabled={sending}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 transition-shadow disabled:opacity-50"
-              >
-                {sending ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white" style={{ animation: 'spin-slow 0.8s linear infinite' }} />
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Send Emergency Alert
-                  </>
-                )}
-              </motion.button>
-
-              <p className="text-[11px] text-center text-slate-400 font-medium">
-                This will immediately notify all hostel staff on duty.
-              </p>
-            </div>
-          </div>
-        )}
+            </>
+          ) : (
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="py-8">
+              <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4"><CheckCircle2 className="w-8 h-8 text-white" /></div>
+              <h3 className="text-xl font-extrabold">Alert Sent</h3>
+              <p className="text-rose-100 text-sm mt-2">Help is on the way.</p>
+            </motion.div>
+          )}
+        </div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Siren, Plus, ChevronRight, Ticket, CheckCircle2, Building2, Clock, Sparkles } from 'lucide-react';
 import { TicketCard } from './TicketCard';
+import { HOSTEL } from '../lib/supabase';
 
 export function HomeView({ tickets, profile, onNavigate, onTicketClick, onEmergency }) {
   const recentTickets = tickets.slice(0, 3);
@@ -8,8 +9,8 @@ export function HomeView({ tickets, profile, onNavigate, onTicketClick, onEmerge
   const resolvedCount = tickets.filter((t) => t.step === 4).length;
   const avgHours = resolvedCount > 0
     ? Math.round(tickets.filter((t) => t.resolvedAt && t.createdAt).reduce((sum, t) => {
-        const created = t.createdAt?.toMillis?.() || 0;
-        const resolved = t.resolvedAt?.toMillis?.() || 0;
+        const created = t.createdAt ? new Date(t.createdAt).getTime() : 0;
+        const resolved = t.resolvedAt ? new Date(t.resolvedAt).getTime() : 0;
         return sum + (resolved - created);
       }, 0) / resolvedCount / 3600000) || '—'
     : '—';
@@ -146,7 +147,7 @@ export function HomeView({ tickets, profile, onNavigate, onTicketClick, onEmerge
           <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
         </div>
         <div className="flex-1">
-          <p className="text-xs font-extrabold text-indigo-900 dark:text-indigo-100">Krishna Hostel</p>
+          <p className="text-xs font-extrabold text-indigo-900 dark:text-indigo-100">{HOSTEL.name}</p>
           <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
             {profile?.room ? `Room ${profile.room} · Floor ${profile.floor}` : '8 Floors · 240 Rooms'}
             {' · '}
@@ -178,7 +179,7 @@ export function HomeView({ tickets, profile, onNavigate, onTicketClick, onEmerge
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.4 }}
-            className="p-10 rounded-3xl bg-white/60 border border-slate-200/40 text-center"
+            className="p-10 rounded-3xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/40 dark:border-slate-700/40 text-center"
           >
             <motion.div
               animate={{ y: [0, -6, 0] }}
